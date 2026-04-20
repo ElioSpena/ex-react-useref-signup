@@ -1,17 +1,18 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 const letters = "abcdefghijklmnopqrstuvwxyz";
 const numbers = "0123456789";
 const symbols = "!@#$%^&*()-_=+[]{}|;:'\",.<>?/`~";
 
 export default function Form() {
   const [formData, setFormData] = useState({
-    fullName: "",
     username: "",
     password: "",
-    experience: 0,
-    selection: "",
     description: "",
   });
+
+  const fullNameRef = useRef();
+  const experienceRef = useRef();
+  const selectionRef = useRef();
 
   console.log(formData);
 
@@ -28,8 +29,8 @@ export default function Form() {
     return (
       formData.password.trim().length >= 8 &&
       passwordArray.some((c) => letters.includes(c.toLowerCase())) &&
-      passwordArray.some((c) => numbers.includes(c.toLowerCase())) &&
-      passwordArray.some((c) => symbols.includes(c.toLowerCase()))
+      passwordArray.some((c) => numbers.includes(c)) &&
+      passwordArray.some((c) => symbols.includes(c))
     );
   }, [formData.password]);
 
@@ -40,23 +41,19 @@ export default function Form() {
     );
   }, [formData.description]);
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: name === "experience" ? Number(value) : value,
-    }));
-  }
-
   function handleSubmit(e) {
     e.preventDefault();
 
+    const fullname = fullNameRef.current.value;
+    const selection = selectionRef.current.value;
+    const experience = Number(experienceRef.current.value);
+
     if (
-      !formData.fullName.trim() ||
+      !fullname.trim() ||
       !formData.username.trim() ||
       !formData.password.trim() ||
-      !formData.selection ||
-      formData.experience < 0 ||
+      !selection ||
+      experience < 0 ||
       !formData.description.trim() ||
       !usernameValidation ||
       !passwordValidation ||
@@ -64,7 +61,7 @@ export default function Form() {
     ) {
       console.log("Compilare tutti i campi!");
     } else {
-      console.log("Dati inviati:", formData);
+      console.log("Dati inviati:", formData, fullname, selection, experience);
     }
   }
 
@@ -74,23 +71,21 @@ export default function Form() {
       <div className="row">
         <div className="form-group">
           <label htmlFor="full-name">Nome completo</label>
-          <input
-            value={formData.fullName}
-            onChange={handleChange}
-            type="text"
-            id="full-name"
-            name="fullName"
-          />
+          <input ref={fullNameRef} type="text" id="full-name" />
         </div>
 
         <div className="form-group">
           <label htmlFor="username">Username</label>
           <input
             value={formData.username}
-            onChange={handleChange}
+            onChange={(e) =>
+              setFormData((prev) => ({
+                ...prev,
+                username: e.target.value,
+              }))
+            }
             type="text"
             id="username"
-            name="username"
           />
 
           {formData.username.trim() && (
@@ -109,10 +104,14 @@ export default function Form() {
           <label htmlFor="password">Password</label>
           <input
             value={formData.password}
-            onChange={handleChange}
+            onChange={(e) =>
+              setFormData((prev) => ({
+                ...prev,
+                password: e.target.value,
+              }))
+            }
             type="password"
             id="password"
-            name="password"
           />
           {formData.password.trim() && (
             <span style={{ color: passwordValidation ? "green" : "red" }}>
@@ -125,25 +124,14 @@ export default function Form() {
 
         <div className="form-group">
           <label htmlFor="experience">Anni di esperienza</label>
-          <input
-            value={formData.experience}
-            onChange={handleChange}
-            type="number"
-            id="experience"
-            name="experience"
-          />
+          <input ref={experienceRef} type="number" id="experience" />
         </div>
       </div>
 
       {/* Select specializzazione */}
       <div className="form-group">
         <label htmlFor="selection">Specializzazione</label>
-        <select
-          value={formData.selection}
-          onChange={handleChange}
-          id="selection"
-          name="selection"
-        >
+        <select ref={selectionRef} id="selection">
           <option value=""></option>
           <option value="full-stack">Full Stack</option>
           <option value="frontend">Frontend</option>
@@ -158,9 +146,13 @@ export default function Form() {
         </label>
         <textarea
           value={formData.description}
-          onChange={handleChange}
+          onChange={(e) =>
+            setFormData((prev) => ({
+              ...prev,
+              description: e.target.value,
+            }))
+          }
           id="description"
-          name="description"
         ></textarea>
 
         {formData.description.trim() && (

@@ -85,9 +85,6 @@ button:hover {
   background: #357abd;
 }
 
-
-
-
 @media (max-width: 600px) {
   .row {
     flex-direction: column;
