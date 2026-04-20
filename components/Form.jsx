@@ -22,19 +22,19 @@ export default function Form() {
 
   function handleSubmit(e) {
     e.preventDefault();
-    for (let key in formData) {
-      if (!formData[key].toString().trim()) {
-        console.log(`Campo ${key} obbligatorio!`);
-        return;
-      }
-    }
 
-    if (formData.experience < 0) {
-      console.log("Inserire un numero di anni valido!");
-      return;
+    if (
+      !formData.fullName.trim() ||
+      !formData.username.trim() ||
+      !formData.password.trim() ||
+      !formData.selection.trim() ||
+      !formData.experience < 0 ||
+      !formData.description.trim()
+    ) {
+      console.log("Compilare tutti i campi!");
+    } else {
+      console.log("Dati inviati:", formData);
     }
-
-    console.log("Dati inviati:", formData);
   }
 
   return (
