@@ -85,9 +85,8 @@ button:hover {
   background: #357abd;
 }
 
-.border-error {
-  border-color: rgb(173, 32, 32);
-}
+
+
 
 @media (max-width: 600px) {
   .row {

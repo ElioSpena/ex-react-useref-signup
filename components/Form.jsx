@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+const letters = "abcdefghijklmnopqrstuvwxyz";
+const numbers = "0123456789";
+const symbols = "!@#$%^&*()-_=+[]{}|;:'\",.<>?/`~";
 
 export default function Form() {
   const [formData, setFormData] = useState({
@@ -11,6 +14,31 @@ export default function Form() {
   });
 
   console.log(formData);
+
+  const usernameValidation = useMemo(() => {
+    const usernameArray = formData.username.split("");
+    const validate = usernameArray.every(
+      (l) => letters.includes(l.toLowerCase()) || numbers.includes(l),
+    );
+    return validate && formData.username.length >= 6;
+  }, [formData.username]);
+
+  const passwordValidation = useMemo(() => {
+    const passwordArray = formData.password.split("");
+    return (
+      formData.password.trim().length >= 8 &&
+      passwordArray.some((c) => letters.includes(c.toLowerCase())) &&
+      passwordArray.some((c) => numbers.includes(c.toLowerCase())) &&
+      passwordArray.some((c) => symbols.includes(c.toLowerCase()))
+    );
+  }, [formData.password]);
+
+  const descriptionValidation = useMemo(() => {
+    return (
+      formData.description.trim().length >= 100 &&
+      formData.description.trim().length < 1000
+    );
+  }, [formData.description]);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -27,9 +55,12 @@ export default function Form() {
       !formData.fullName.trim() ||
       !formData.username.trim() ||
       !formData.password.trim() ||
-      !formData.selection.trim() ||
-      !formData.experience < 0 ||
-      !formData.description.trim()
+      !formData.selection ||
+      formData.experience < 0 ||
+      !formData.description.trim() ||
+      !usernameValidation ||
+      !passwordValidation ||
+      !descriptionValidation
     ) {
       console.log("Compilare tutti i campi!");
     } else {
@@ -61,6 +92,14 @@ export default function Form() {
             id="username"
             name="username"
           />
+
+          {formData.username.trim() && (
+            <span style={{ color: usernameValidation ? "green" : "red" }}>
+              {usernameValidation
+                ? "Username valido"
+                : "Deve contenere almeno 6 caratteri alfanumerici!"}
+            </span>
+          )}
         </div>
       </div>
 
@@ -75,6 +114,13 @@ export default function Form() {
             id="password"
             name="password"
           />
+          {formData.password.trim() && (
+            <span style={{ color: passwordValidation ? "green" : "red" }}>
+              {passwordValidation
+                ? "Password valida"
+                : "Deve contenere almeno 8 caratteri, 1 lettera, 1 numero ed 1 simbolo!"}
+            </span>
+          )}
         </div>
 
         <div className="form-group">
@@ -116,6 +162,14 @@ export default function Form() {
           id="description"
           name="description"
         ></textarea>
+
+        {formData.description.trim() && (
+          <span style={{ color: descriptionValidation ? "green" : "red" }}>
+            {descriptionValidation
+              ? "Descrizione valida"
+              : "Deve contenere tra i 100 e 1000 caratteri!"}
+          </span>
+        )}
       </div>
 
       <button type="submit">Invia</button>
